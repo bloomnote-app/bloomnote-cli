@@ -23,7 +23,7 @@
     "mcp"
   ],
   "bin": {
-    "bloomnote": "./bin/bloomnote.mjs"
+    "bloomnote": "bin/bloomnote.mjs"
   },
   "files": [
     "bin/",

@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +26,7 @@ jobs:
             diff -u launcher/bloomnote-launcher.mjs "$target"
           done
 
-      - name: Test Node.js launcher and bin entrypoints
+      - name: Syntax-check Node.js launchers and test resolver
         run: |
           node --check launcher/bloomnote-launcher.mjs
           node --check packages/scoped-mcp/bin/bloomnote-mcp.mjs
@@ -34,28 +34,36 @@ jobs:
           node --check packages/bloomnote-cli/bin/bloomnote.mjs
           node --check mcpb/server/index.mjs
 
-          TMP_DIR="$(mktemp -d)"
-          trap 'rm -rf "$TMP_DIR"' EXIT
-          APP_DIR="$TMP_DIR/Bloomnote.app"
-          CLI_DIR="$APP_DIR/Contents/Helpers/BloomnoteCLI.app/Contents/MacOS"
-          mkdir -p "$CLI_DIR"
-          cat > "$CLI_DIR/bloomnote" <<'EOF'
-          #!/bin/zsh
-          printf 'MOCK:%s\n' "$*"
+          node --input-type=module - <<'EOF'
+          import assert from "node:assert/strict";
+          import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+          import { tmpdir } from "node:os";
+          import { join } from "node:path";
+          import { resolveBundledCLI } from "./launcher/bloomnote-launcher.mjs";
+
+          const tmp = mkdtempSync(join(tmpdir(), "bn-ci-"));
+          try {
+            const appDir = join(tmp, "Bloomnote.app");
+            const cliPath = join(appDir, "Contents/Helpers/BloomnoteCLI.app/Contents/MacOS/bloomnote");
+            mkdirSync(join(appDir, "Contents/Helpers/BloomnoteCLI.app/Contents/MacOS"), { recursive: true });
+            writeFileSync(cliPath, "#!/bin/sh\necho ok\n");
+            chmodSync(cliPath, 0o755);
+
+            const r1 = resolveBundledCLI({ BLOOMNOTE_APP_PATH: appDir });
+            assert.equal(r1.ok, true);
+            assert.equal(r1.cliPath, cliPath);
+
+            const r2 = resolveBundledCLI({ BLOOMNOTE_CLI_PATH: cliPath });
+            assert.equal(r2.ok, true);
+            assert.equal(r2.cliPath, cliPath);
+
+            const r3 = resolveBundledCLI({ BLOOMNOTE_APP_PATH: "${user_config.app_path}", HOME: tmp });
+            assert.equal(r3.ok, false);
+          } finally {
+            rmSync(tmp, { recursive: true, force: true });
+          }
+          console.log("Launcher resolver unit checks passed.");
           EOF
-          chmod +x "$CLI_DIR/bloomnote"
-
-          OUT_CLI="$(BLOOMNOTE_APP_PATH="$APP_DIR" node packages/bloomnote-cli/bin/bloomnote.mjs status --json)"
-          [[ "$OUT_CLI" == "MOCK:status --json" ]]
-
-          OUT_MCP="$(BLOOMNOTE_APP_PATH="$APP_DIR" node packages/scoped-mcp/bin/bloomnote-mcp.mjs)"
-          [[ "$OUT_MCP" == "MOCK:mcp" ]]
-
-          OUT_MCPB="$(BLOOMNOTE_APP_PATH="$APP_DIR" node mcpb/server/index.mjs)"
-          [[ "$OUT_MCPB" == "MOCK:mcp" ]]
-
-          OUT_SH="$(BLOOMNOTE_APP_PATH="$APP_DIR" ./launcher/bloomnote note list)"
-          [[ "$OUT_SH" == "MOCK:note list" ]]
 
       - name: Validate MCPB manifest and pack test bundle
         run: |

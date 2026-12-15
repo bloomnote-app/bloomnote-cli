@@ -74,6 +74,7 @@ jobs:
               dist/bloomnote.mcpb \
               "dist/bloomnote-homebrew-${VERSION}.tar.gz" \
               --clobber
+            gh release edit "$TAG" --draft=false --tag "$TAG" --title "Bloomnote CLI & MCP ${TAG}"
           else
             gh release create "$TAG" \
               dist/bloomnote.mcpb \

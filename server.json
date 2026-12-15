@@ -33,7 +33,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bloomnote-app/bloomnote-cli/releases/download/v0.2.0/bloomnote.mcpb",
       "version": "0.2.0",
-      "fileSha256": "309c7e1b75168f2ff3d3c857302b951a6ef2c223a5106a0a20ccd45b0182afe5",
+      "fileSha256": "e44f67d27b91d8b582aab931fa31ffaf08082e84d4f0b9751e5a8ea5af899e8c",
       "transport": {
         "type": "stdio"
       }
