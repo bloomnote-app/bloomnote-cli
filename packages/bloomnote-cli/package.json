@@ -8,7 +8,7 @@
   "homepage": "https://bloomnote.fun",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bloomnote-app/bloomnote-cli.git",
+    "url": "git+https://github.com/bloomnote-app/bloomnote-cli.git",
     "directory": "packages/bloomnote-cli"
   },
   "bugs": {
