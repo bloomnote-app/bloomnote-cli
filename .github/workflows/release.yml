@@ -1,0 +1,201 @@
+name: Release & Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      mcpb_sha256: ${{ steps.pack.outputs.mcpb_sha256 }}
+      homebrew_sha256: ${{ steps.pack.outputs.homebrew_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Determine release version
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          PKG_VERSION="$(node -p "require('./packages/scoped-mcp/package.json').version")"
+          if [[ "$PKG_VERSION" != "$VERSION" ]]; then
+            echo "Tag version ($VERSION) does not match package.json ($PKG_VERSION)" >&2
+            exit 1
+          fi
+
+      - name: Validate MCPB manifest and build release artifacts
+        id: pack
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          npx -y @anthropic-ai/mcpb validate mcpb/manifest.json
+
+          mkdir -p dist/homebrew-stage
+          cp launcher/bloomnote dist/homebrew-stage/bloomnote
+          cp LICENSE dist/homebrew-stage/LICENSE
+          chmod 0755 dist/homebrew-stage/bloomnote
+          tar -czf "dist/bloomnote-homebrew-${VERSION}.tar.gz" -C dist/homebrew-stage bloomnote LICENSE
+
+          (cd mcpb && zip -rq ../dist/bloomnote.mcpb manifest.json icon.png server)
+
+          MCPB_SHA="$(sha256sum dist/bloomnote.mcpb | awk '{print $1}')"
+          BREW_SHA="$(sha256sum "dist/bloomnote-homebrew-${VERSION}.tar.gz" | awk '{print $1}')"
+          echo "mcpb_sha256=$MCPB_SHA" >> "$GITHUB_OUTPUT"
+          echo "homebrew_sha256=$BREW_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Upload GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/bloomnote.mcpb \
+              "dist/bloomnote-homebrew-${VERSION}.tar.gz" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist/bloomnote.mcpb \
+              "dist/bloomnote-homebrew-${VERSION}.tar.gz" \
+              --title "Bloomnote CLI & MCP ${TAG}" \
+              --generate-notes
+          fi
+
+  publish-npm:
+    needs: build-and-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Publish npm packages (@bloomnote/mcp, bloomnote-mcp, bloomnote-cli)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+            echo "NPM_TOKEN secret is not configured. Skipping npm publish." >&2
+            exit 1
+          fi
+
+          for dir in packages/scoped-mcp packages/bloomnote-mcp packages/bloomnote-cli; do
+            NAME="$(node -p "require('./$dir/package.json').name")"
+            VER="$(node -p "require('./$dir/package.json').version")"
+            if npm view "${NAME}@${VER}" version >/dev/null 2>&1; then
+              echo "${NAME}@${VER} is already published on npm; skipping."
+            else
+              echo "Publishing ${NAME}@${VER}..."
+              (cd "$dir" && npm publish --access public --provenance)
+            fi
+          done
+
+  publish-mcp-registry:
+    needs: [build-and-release, publish-npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update server.json with released bloomnote.mcpb SHA256
+        run: |
+          python3 - "${{ needs.build-and-release.outputs.version }}" "${{ needs.build-and-release.outputs.mcpb_sha256 }}" <<'PY'
+          import json, sys
+          version, sha = sys.argv[1], sys.argv[2]
+          with open("server.json", "r", encoding="utf-8") as f:
+              doc = json.load(f)
+          doc["version"] = version
+          for pkg in doc.get("packages", []):
+              pkg["version"] = version
+              if pkg.get("registryType") == "mcpb":
+                  pkg["fileSha256"] = sha
+          with open("server.json", "w", encoding="utf-8") as f:
+              json.dump(doc, f, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Install mcp-publisher
+        run: |
+          curl -sSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin mcp-publisher
+          mcp-publisher --version
+
+      - name: Authenticate via GitHub OIDC and publish to Official MCP Registry
+        run: |
+          mcp-publisher validate
+          mcp-publisher login github-oidc
+          mcp-publisher publish
+
+  update-homebrew-tap:
+    needs: build-and-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check HOMEBREW_TAP_TOKEN
+        id: check
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [[ -z "${TAP_TOKEN:-}" ]]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "HOMEBREW_TAP_TOKEN secret not set; skipping automatic Homebrew tap update."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update Formula/bloomnote.rb in homebrew-tap
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          ORG: ${{ github.repository_owner }}
+          VERSION: ${{ needs.build-and-release.outputs.version }}
+          BREW_SHA: ${{ needs.build-and-release.outputs.homebrew_sha256 }}
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/${ORG}/homebrew-tap.git" tap
+          cd tap
+          python3 - "$ORG" "$VERSION" "$BREW_SHA" <<'PY'
+          import re, sys
+          org, version, sha = sys.argv[1], sys.argv[2], sys.argv[3]
+          path = "Formula/bloomnote.rb"
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+          url = f"https://github.com/{org}/bloomnote-cli/releases/download/v{version}/bloomnote-homebrew-{version}.tar.gz"
+          text = re.sub(r'url\s+"[^"]+"', f'url "{url}"', text, count=1)
+          text = re.sub(r'sha256\s+"[^"]+"', f'sha256 "{sha}"', text, count=1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add Formula/bloomnote.rb
+            git commit -m "bloomnote ${VERSION}"
+            git push origin main
+          fi

@@ -1,0 +1,120 @@
+#!/bin/zsh
+#
+# Bloomnote CLI & MCP thin launcher (macOS).
+#
+# Delegates every invocation directly to the signed, App-Group-entitled CLI
+# bundled inside Bloomnote.app so macOS App Group data protection succeeds
+# without TCC prompts and protocol versions stay locked to the installed app.
+
+set -euo pipefail
+
+BUNDLE_ID="com.wchh.bloomnotes"
+HELPER_REL="Contents/Helpers/BloomnoteCLI.app/Contents/MacOS/bloomnote"
+WEBSITE_URL="https://bloomnote.fun"
+
+fail() {
+    printf 'bloomnote: %s\n' "$1" >&2
+    exit 1
+}
+
+is_exec_file() {
+    [[ -n "${1:-}" && -f "$1" && -x "$1" ]]
+}
+
+app_to_cli() {
+    local app_path="${1%/}"
+    printf '%s/%s' "$app_path" "$HELPER_REL"
+}
+
+resolve_cli() {
+    if [[ -n "${BLOOMNOTE_CLI_PATH:-}" ]]; then
+        if is_exec_file "$BLOOMNOTE_CLI_PATH"; then
+            printf '%s\n' "$BLOOMNOTE_CLI_PATH"
+            return 0
+        fi
+        printf 'bloomnote: BLOOMNOTE_CLI_PATH is not an executable file: %s\n' "$BLOOMNOTE_CLI_PATH" >&2
+        return 2
+    fi
+
+    if [[ -n "${BLOOMNOTE_APP_PATH:-}" ]]; then
+        local custom_cli
+        custom_cli="$(app_to_cli "$BLOOMNOTE_APP_PATH")"
+        if is_exec_file "$custom_cli"; then
+            printf '%s\n' "$custom_cli"
+            return 0
+        fi
+        printf 'bloomnote: Bloomnote CLI not found inside BLOOMNOTE_APP_PATH (%s). Update Bloomnote or check the path.\n' "$BLOOMNOTE_APP_PATH" >&2
+        return 2
+    fi
+
+    local candidate
+    for candidate in \
+        "/Applications/Bloomnote.app/$HELPER_REL" \
+        "$HOME/Applications/Bloomnote.app/$HELPER_REL"
+    do
+        if is_exec_file "$candidate"; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+
+    if command -v mdfind >/dev/null 2>&1; then
+        local best=""
+        local fallback=""
+        local app_path
+        while IFS= read -r app_path; do
+            [[ -n "$app_path" ]] || continue
+            candidate="$(app_to_cli "$app_path")"
+            is_exec_file "$candidate" || continue
+            case "$app_path" in
+                /Applications/*|"$HOME"/Applications/*)
+                    printf '%s\n' "$candidate"
+                    return 0
+                    ;;
+                *"/.Trash/"*|*"/DerivedData/"*|/Volumes/*)
+                    [[ -z "$fallback" ]] && fallback="$candidate"
+                    ;;
+                *)
+                    [[ -z "$best" ]] && best="$candidate"
+                    ;;
+            esac
+        done < <(mdfind "kMDItemCFBundleIdentifier == '$BUNDLE_ID'" 2>/dev/null || true)
+
+        if [[ -n "$best" ]]; then
+            printf '%s\n' "$best"
+            return 0
+        fi
+        if [[ -n "$fallback" ]]; then
+            printf '%s\n' "$fallback"
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+    fail "Bloomnote CLI & MCP requires macOS with Bloomnote.app installed ($WEBSITE_URL)."
+fi
+
+CLI_BIN=""
+resolve_rc=0
+CLI_BIN="$(resolve_cli)" || resolve_rc=$?
+if [[ "$resolve_rc" -eq 2 ]]; then
+    exit 1
+elif [[ "$resolve_rc" -ne 0 ]]; then
+    cat >&2 <<EOF
+bloomnote: Could not find a Bloomnote.app installation with the bundled CLI.
+
+  1. Install or update Bloomnote for macOS: $WEBSITE_URL
+  2. Move Bloomnote.app into /Applications (or set BLOOMNOTE_APP_PATH=/path/to/Bloomnote.app).
+  3. Open Bloomnote → Settings → AI Skill and turn on Local AI Control.
+EOF
+    exit 1
+fi
+
+if [[ "${BLOOMNOTE_LAUNCHER_DEBUG:-0}" == "1" ]]; then
+    printf 'bloomnote-launcher: exec %s\n' "$CLI_BIN" >&2
+fi
+
+exec "$CLI_BIN" "$@"

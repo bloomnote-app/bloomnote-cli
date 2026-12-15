@@ -1,0 +1,40 @@
+{
+  "name": "bloomnote-mcp",
+  "version": "0.2.0",
+  "mcpName": "io.github.bloomnote-app/bloomnote",
+  "description": "Official Model Context Protocol (MCP) server launcher for Bloomnote on macOS (alias of @bloomnote/mcp).",
+  "type": "module",
+  "license": "MIT",
+  "author": "Bloomnote <feedback.bloomnote@gmail.com> (https://bloomnote.fun)",
+  "homepage": "https://bloomnote.fun",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bloomnote-app/bloomnote-cli.git",
+    "directory": "packages/bloomnote-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/bloomnote-app/bloomnote-cli/issues"
+  },
+  "keywords": [
+    "bloomnote",
+    "mcp",
+    "model-context-protocol",
+    "notes",
+    "macos",
+    "claude",
+    "cursor",
+    "codex"
+  ],
+  "bin": {
+    "bloomnote-mcp": "./bin/bloomnote-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bloomnote-app/bloomnote",
+  "title": "Bloomnote",
+  "description": "Read, search, and manage your local Bloomnote notes, tasks, diaries, and routes on macOS.",
+  "version": "0.2.0",
+  "websiteUrl": "https://bloomnote.fun",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/bloomnote-app/bloomnote-cli/main/mcpb/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/bloomnote-app/bloomnote-cli",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@bloomnote/mcp",
+      "version": "0.2.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bloomnote-app/bloomnote-cli/releases/download/v0.2.0/bloomnote.mcpb",
+      "version": "0.2.0",
+      "fileSha256": "309c7e1b75168f2ff3d3c857302b951a6ef2c223a5106a0a20ccd45b0182afe5",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

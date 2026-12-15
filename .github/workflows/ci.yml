@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify launcher parity across packages
+        run: |
+          for target in \
+            packages/scoped-mcp/lib/launcher.mjs \
+            packages/bloomnote-mcp/lib/launcher.mjs \
+            packages/bloomnote-cli/lib/launcher.mjs \
+            mcpb/server/launcher.mjs
+          do
+            diff -u launcher/bloomnote-launcher.mjs "$target"
+          done
+
+      - name: Test Node.js launcher and bin entrypoints
+        run: |
+          node --check launcher/bloomnote-launcher.mjs
+          node --check packages/scoped-mcp/bin/bloomnote-mcp.mjs
+          node --check packages/bloomnote-mcp/bin/bloomnote-mcp.mjs
+          node --check packages/bloomnote-cli/bin/bloomnote.mjs
+          node --check mcpb/server/index.mjs
+
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          APP_DIR="$TMP_DIR/Bloomnote.app"
+          CLI_DIR="$APP_DIR/Contents/Helpers/BloomnoteCLI.app/Contents/MacOS"
+          mkdir -p "$CLI_DIR"
+          cat > "$CLI_DIR/bloomnote" <<'EOF'
+          #!/bin/zsh
+          printf 'MOCK:%s\n' "$*"
+          EOF
+          chmod +x "$CLI_DIR/bloomnote"
+
+          OUT_CLI="$(BLOOMNOTE_APP_PATH="$APP_DIR" node packages/bloomnote-cli/bin/bloomnote.mjs status --json)"
+          [[ "$OUT_CLI" == "MOCK:status --json" ]]
+
+          OUT_MCP="$(BLOOMNOTE_APP_PATH="$APP_DIR" node packages/scoped-mcp/bin/bloomnote-mcp.mjs)"
+          [[ "$OUT_MCP" == "MOCK:mcp" ]]
+
+          OUT_MCPB="$(BLOOMNOTE_APP_PATH="$APP_DIR" node mcpb/server/index.mjs)"
+          [[ "$OUT_MCPB" == "MOCK:mcp" ]]
+
+          OUT_SH="$(BLOOMNOTE_APP_PATH="$APP_DIR" ./launcher/bloomnote note list)"
+          [[ "$OUT_SH" == "MOCK:note list" ]]
+
+      - name: Validate MCPB manifest and pack test bundle
+        run: |
+          npx -y @anthropic-ai/mcpb validate mcpb/manifest.json
+          (cd mcpb && zip -rq ../bloomnote.mcpb manifest.json icon.png server)
+          unzip -l bloomnote.mcpb
+
+      - name: Validate npm packages with npm pack --dry-run
+        run: |
+          for dir in packages/scoped-mcp packages/bloomnote-mcp packages/bloomnote-cli; do
+            (cd "$dir" && npm pack --dry-run)
+          done

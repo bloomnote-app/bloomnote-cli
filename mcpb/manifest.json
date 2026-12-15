@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "bloomnote",
+  "display_name": "Bloomnote",
+  "version": "0.2.0",
+  "description": "Read, search, create, and organize your local Bloomnote notes, diaries, tasks, templates, and travel routes on macOS.",
+  "long_description": "Connect Claude Desktop directly to your local Bloomnote library over a private, App-Group-protected UNIX socket. Supports full-text search, creating and patching structured notes, daily diaries, unified checklist tasks, logger records, templates, and travel routes with two-step confirmation for destructive operations.\n\nRequires Bloomnote for macOS with Settings → AI Skill → Local AI Control enabled.",
+  "author": {
+    "name": "Bloomnote",
+    "email": "feedback.bloomnote@gmail.com",
+    "url": "https://bloomnote.fun"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bloomnote-app/bloomnote-cli.git"
+  },
+  "homepage": "https://bloomnote.fun",
+  "documentation": "https://github.com/bloomnote-app/bloomnote-cli#readme",
+  "support": "https://github.com/bloomnote-app/bloomnote-cli/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.mjs"
+      ],
+      "env": {
+        "BLOOMNOTE_APP_PATH": "${user_config.app_path}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "bloomnote",
+    "notes",
+    "diary",
+    "tasks",
+    "macos",
+    "mcp",
+    "productivity"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "claude_desktop": ">=0.11.0",
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "user_config": {
+    "app_path": {
+      "type": "string",
+      "title": "Bloomnote.app Path (Optional)",
+      "description": "Leave empty to auto-detect /Applications/Bloomnote.app. Set only if you installed Bloomnote in a custom folder.",
+      "required": false
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "bloomnote-cli",
+  "version": "0.2.0",
+  "description": "Official command-line launcher for Bloomnote on macOS.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Bloomnote <feedback.bloomnote@gmail.com> (https://bloomnote.fun)",
+  "homepage": "https://bloomnote.fun",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bloomnote-app/bloomnote-cli.git",
+    "directory": "packages/bloomnote-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/bloomnote-app/bloomnote-cli/issues"
+  },
+  "keywords": [
+    "bloomnote",
+    "cli",
+    "notes",
+    "macos",
+    "automation",
+    "mcp"
+  ],
+  "bin": {
+    "bloomnote": "./bin/bloomnote.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
