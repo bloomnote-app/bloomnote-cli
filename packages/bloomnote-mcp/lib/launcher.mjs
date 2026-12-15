@@ -132,7 +132,7 @@ export function resolveBundledCLI(env = process.env) {
       "",
       `  1. Install or update Bloomnote for macOS: ${WEBSITE_URL}`,
       "  2. Move Bloomnote.app into /Applications (or set BLOOMNOTE_APP_PATH=/path/to/Bloomnote.app).",
-      "  3. Open Bloomnote -> Settings -> AI Skill and turn on Local AI Control.",
+      "  3. Open Bloomnote (MCP & CLI Service is enabled by default in Settings -> MCP & CLI).",
     ].join("\n"),
   };
 }

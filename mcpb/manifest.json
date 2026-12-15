@@ -5,7 +5,7 @@
   "display_name": "Bloomnote",
   "version": "0.2.0",
   "description": "Read, search, create, and organize your local Bloomnote notes, diaries, tasks, templates, and travel routes on macOS.",
-  "long_description": "Connect Claude Desktop directly to your local Bloomnote library over a private, App-Group-protected UNIX socket. Supports full-text search, creating and patching structured notes, daily diaries, unified checklist tasks, logger records, templates, and travel routes with two-step confirmation for destructive operations.\n\nRequires Bloomnote for macOS with Settings → AI Skill → Local AI Control enabled.",
+  "long_description": "Connect Claude Desktop directly to your local Bloomnote library over a private, App-Group-protected UNIX socket. Supports full-text search, creating and patching structured notes, daily diaries, unified checklist tasks, logger records, templates, and travel routes with two-step confirmation for destructive operations.\n\nRequires Bloomnote for macOS (Settings → MCP & CLI → MCP & CLI Service is enabled by default).",
   "author": {
     "name": "Bloomnote",
     "email": "feedback.bloomnote@gmail.com",

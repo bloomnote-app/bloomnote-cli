@@ -18,9 +18,8 @@ brew install bloomnote-app/tap/bloomnote
 
 ## Usage
 
-1. Install **Bloomnote** for macOS ([bloomnote.fun](https://bloomnote.fun)).
-2. Open **Bloomnote → Settings → AI Skill** and enable **Local AI Control**.
-3. Run commands from your terminal:
+1. Install and open **Bloomnote** for macOS ([bloomnote.fun](https://bloomnote.fun)) (**Settings → MCP & CLI → MCP & CLI Service** is enabled by default).
+2. Run commands from your terminal, or tell your AI assistant (Claude Code, Codex, Cursor, etc.) to use the `bloomnote` CLI directly:
 
 ```bash
 bloomnote status
