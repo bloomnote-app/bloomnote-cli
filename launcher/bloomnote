@@ -10,7 +10,7 @@ set -euo pipefail
 
 BUNDLE_ID="com.wchh.bloomnotes"
 HELPER_REL="Contents/Helpers/BloomnoteCLI.app/Contents/MacOS/bloomnote"
-WEBSITE_URL="https://bloomnote.fun"
+WEBSITE_URL="https://bloomnote.ink"
 
 fail() {
     printf 'bloomnote: %s\n' "$1" >&2

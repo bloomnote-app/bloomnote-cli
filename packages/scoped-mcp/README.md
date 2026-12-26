@@ -6,7 +6,7 @@ This lightweight launcher delegates directly to the signed, sandboxed CLI bundle
 
 ## Prerequisites
 
-1. Install and open **Bloomnote** for macOS ([bloomnote.fun](https://bloomnote.fun)).
+1. Install and open **Bloomnote** for macOS ([bloomnote.ink](https://bloomnote.ink)).
 2. **MCP & CLI Service** is enabled by default in **Bloomnote → Settings → MCP & CLI**.
 
 ## Quick Setup

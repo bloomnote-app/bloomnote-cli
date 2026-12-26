@@ -1,12 +1,12 @@
 {
   "name": "@bloomnote/mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "mcpName": "io.github.bloomnote-app/bloomnote",
   "description": "Official Model Context Protocol (MCP) server launcher for Bloomnote on macOS.",
   "type": "module",
   "license": "MIT",
-  "author": "Bloomnote <feedback.bloomnote@gmail.com> (https://bloomnote.fun)",
-  "homepage": "https://bloomnote.fun",
+  "author": "Bloomnote <feedback.bloomnote@gmail.com> (https://bloomnote.ink)",
+  "homepage": "https://bloomnote.ink",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bloomnote-app/bloomnote-cli.git",

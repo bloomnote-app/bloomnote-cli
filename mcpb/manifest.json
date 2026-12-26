@@ -3,19 +3,19 @@
   "manifest_version": "0.3",
   "name": "bloomnote",
   "display_name": "Bloomnote",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read, search, create, and organize your local Bloomnote notes, diaries, tasks, templates, and travel routes on macOS.",
   "long_description": "Connect Claude Desktop directly to your local Bloomnote library over a private, App-Group-protected UNIX socket. Supports full-text search, creating and patching structured notes, daily diaries, unified checklist tasks, logger records, templates, and travel routes with two-step confirmation for destructive operations.\n\nRequires Bloomnote for macOS (Settings → MCP & CLI → MCP & CLI Service is enabled by default).",
   "author": {
     "name": "Bloomnote",
     "email": "feedback.bloomnote@gmail.com",
-    "url": "https://bloomnote.fun"
+    "url": "https://bloomnote.ink"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/bloomnote-app/bloomnote-cli.git"
   },
-  "homepage": "https://bloomnote.fun",
+  "homepage": "https://bloomnote.ink",
   "documentation": "https://github.com/bloomnote-app/bloomnote-cli#readme",
   "support": "https://github.com/bloomnote-app/bloomnote-cli/issues",
   "icon": "icon.png",

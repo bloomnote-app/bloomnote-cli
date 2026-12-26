@@ -6,7 +6,7 @@ Let Claude Code, Cursor, Codex, Claude Desktop, Windsurf, or terminal scripts re
 
 ## Prerequisites
 
-1. **macOS** with **Bloomnote.app** installed ([bloomnote.fun](https://bloomnote.fun)).
+1. **macOS** with **Bloomnote.app** installed ([bloomnote.ink](https://bloomnote.ink)).
 2. Keep **Bloomnote** open — **MCP & CLI Service** is enabled by default in **Bloomnote → Settings → MCP & CLI** (you can toggle it off anytime, or enable **Allow destructive actions** when needed).
 
 > **You don't need to install both MCP and CLI.** Install MCP, CLI, or both — they work independently and automatically connect to your local Bloomnote app.

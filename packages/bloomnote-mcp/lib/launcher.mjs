@@ -10,7 +10,7 @@ import { join } from "node:path";
 export const BUNDLE_ID = "com.wchh.bloomnotes";
 export const HELPER_RELATIVE_PATH =
   "Contents/Helpers/BloomnoteCLI.app/Contents/MacOS/bloomnote";
-export const WEBSITE_URL = "https://bloomnote.fun";
+export const WEBSITE_URL = "https://bloomnote.ink";
 
 function isExecutableFile(filePath) {
   if (!filePath || typeof filePath !== "string") {

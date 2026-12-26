@@ -3,8 +3,8 @@
   "name": "io.github.bloomnote-app/bloomnote",
   "title": "Bloomnote",
   "description": "Read, search, and manage your local Bloomnote notes, tasks, diaries, and routes on macOS.",
-  "version": "0.2.0",
-  "websiteUrl": "https://bloomnote.fun",
+  "version": "0.2.1",
+  "websiteUrl": "https://bloomnote.ink",
   "icons": [
     {
       "src": "https://raw.githubusercontent.com/bloomnote-app/bloomnote-cli/main/mcpb/icon.png",
@@ -23,7 +23,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@bloomnote/mcp",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -31,9 +31,9 @@
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/bloomnote-app/bloomnote-cli/releases/download/v0.2.0/bloomnote.mcpb",
-      "version": "0.2.0",
-      "fileSha256": "3115862bdf5cb7472ba7f01f82a82dd700c3fa262ddacf155f7f7d089a23b92f",
+      "identifier": "https://github.com/bloomnote-app/bloomnote-cli/releases/download/v0.2.1/bloomnote.mcpb",
+      "version": "0.2.1",
+      "fileSha256": "59c7c849ac6deacbc2c0a28ca447c685b162d589452afbdc4e6c2bc3bbd076de",
       "transport": {
         "type": "stdio"
       }
